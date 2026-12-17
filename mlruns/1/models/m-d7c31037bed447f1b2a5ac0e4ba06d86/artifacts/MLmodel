@@ -1,0 +1,25 @@
+artifact_path: file:C:/Users/P1378060/mlops-agent-suite/mlruns/1/models/m-d7c31037bed447f1b2a5ac0e4ba06d86/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.15.3
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.10.0
+    skops_trusted_types:
+    - numpy.dtype
+    - sklearn.tree._tree.Tree
+mlflow_version: 3.18.1
+model_id: m-d7c31037bed447f1b2a5ac0e4ba06d86
+model_size_bytes: 17287559
+model_uuid: m-d7c31037bed447f1b2a5ac0e4ba06d86
+prompts: null
+run_id: 4f568ef0e352472d800863a57432723f
+utc_time_created: '2026-12-17 07:41:07.451336'

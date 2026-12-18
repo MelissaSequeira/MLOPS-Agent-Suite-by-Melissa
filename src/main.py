@@ -1,5 +1,6 @@
 
 import os
+from unittest import result
 import uuid
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
@@ -7,7 +8,8 @@ from pydantic import BaseModel
 from typing import Literal
 from src.ml_engine.training import train_models
 from src.agents.data_agent import inspect_dataset
-
+from src.ml_engine.predictions import predict_with_model
+from src.ml_engine.monitoring import log_prediction
 
 app = FastAPI(
     title="MLOps Agent Suite",
@@ -133,3 +135,41 @@ def train(request: TrainRequest):
             status_code=400,
             detail=str(error)
         )
+
+
+@app.post("/predict/{model_id}")
+async def predict(
+    model_id: str,
+    file: UploadFile = File(...)
+):
+    try:
+        model_path = os.path.join("models", f"{model_id}.joblib")
+
+        if not os.path.exists(model_path):
+            raise HTTPException(
+                status_code=404,
+                detail="Model not found"
+            )
+
+        os.makedirs("data/uploads", exist_ok=True)
+
+        file_path = os.path.join(
+            "data/uploads",
+            f"prediction_{model_id}_{file.filename}"
+        )
+
+        with open(file_path, "wb") as buffer:
+            buffer.write(await file.read())
+
+        result = predict_with_model(model_path, file_path)
+
+        log_prediction(
+    model_id=model_id,
+    total_records=result["total_records"],
+    predictions=result["predictions"]
+)
+
+        return result
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
